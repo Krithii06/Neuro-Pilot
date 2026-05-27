@@ -1,0 +1,83 @@
+version: "3.9"
+
+# NeuroPilot Development Docker Compose
+# Lightweight stack for local development — no rebuilds needed
+
+name: neuropilot-dev
+
+services:
+  telemetry:
+    build:
+      context: ./services/telemetry-service
+      dockerfile: ../../infrastructure/docker/Dockerfile.telemetry
+    container_name: np-dev-telemetry
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    environment:
+      - RUST_LOG=debug
+      - NEUROPILOT_ENV=development
+    networks:
+      - np-dev-network
+
+  ai-runtime:
+    image: python:3.11-slim
+    container_name: np-dev-ai-runtime
+    working_dir: /app
+    command: python -m uvicorn src.main:app --reload --host 0.0.0.0 --port 8090
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./services/ai-runtime-service:/app
+      - ./ai/models:/app/ai/models
+    environment:
+      - AI_DEVICE=cpu
+      - PYTHONPATH=/app
+    networks:
+      - np-dev-network
+
+  sensor-fusion:
+    image: python:3.11-slim
+    container_name: np-dev-sensor-fusion
+    working_dir: /app
+    command: python -m uvicorn src.main:app --reload --host 0.0.0.0 --port 8091
+    ports:
+      - "8091:8091"
+    volumes:
+      - ./services/sensor-fusion-service:/app
+    environment:
+      - PYTHONPATH=/app
+    networks:
+      - np-dev-network
+
+  autonomy:
+    image: python:3.11-slim
+    container_name: np-dev-autonomy
+    working_dir: /app
+    command: python -m uvicorn src.main:app --reload --host 0.0.0.0 --port 8092
+    ports:
+      - "8092:8092"
+    volumes:
+      - ./services/autonomy-service:/app
+    environment:
+      - PYTHONPATH=/app
+    networks:
+      - np-dev-network
+
+  diagnostics:
+    image: python:3.11-slim
+    container_name: np-dev-diagnostics
+    working_dir: /app
+    command: python -m uvicorn src.main:app --reload --host 0.0.0.0 --port 8093
+    ports:
+      - "8093:8093"
+    volumes:
+      - ./services/diagnostics-service:/app
+    environment:
+      - PYTHONPATH=/app
+    networks:
+      - np-dev-network
+
+networks:
+  np-dev-network:
+    driver: bridge

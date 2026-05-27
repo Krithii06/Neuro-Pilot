@@ -1,0 +1,173 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --np-bg-primary: #050a0f;
+    --np-bg-secondary: #0a1220;
+    --np-border: #1e3a5f;
+    --np-accent-blue: #3b82f6;
+    --np-accent-cyan: #06b6d4;
+    --np-accent-green: #10b981;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background-color: var(--np-bg-primary);
+    color: #e2e8f0;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0a1220;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1e3a5f;
+    border-radius: 2px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3b82f6;
+  }
+
+  /* Selection color */
+  ::selection {
+    background: rgba(59, 130, 246, 0.3);
+    color: #e2e8f0;
+  }
+}
+
+@layer components {
+  /* Panel base style */
+  .np-panel {
+    @apply bg-np-bg-surface border border-np-border rounded-lg overflow-hidden;
+  }
+
+  .np-panel-header {
+    @apply flex items-center justify-between px-4 py-2.5 border-b border-np-border bg-np-bg-tertiary;
+  }
+
+  .np-panel-title {
+    @apply text-xs font-semibold uppercase tracking-widest text-np-text-secondary font-mono;
+  }
+
+  /* Status indicator */
+  .np-status-dot {
+    @apply w-2 h-2 rounded-full;
+  }
+
+  .np-status-dot.online {
+    @apply bg-np-status-online animate-pulse;
+    box-shadow: 0 0 6px theme('colors.np.status.online');
+  }
+
+  .np-status-dot.warning {
+    @apply bg-np-status-warning animate-pulse;
+    box-shadow: 0 0 6px theme('colors.np.status.warning');
+  }
+
+  .np-status-dot.error {
+    @apply bg-np-status-error animate-pulse;
+    box-shadow: 0 0 6px theme('colors.np.status.error');
+  }
+
+  .np-status-dot.idle {
+    @apply bg-np-status-idle;
+  }
+
+  /* Metric card */
+  .np-metric {
+    @apply flex flex-col gap-0.5 p-3 bg-np-bg-tertiary rounded border border-np-border;
+  }
+
+  .np-metric-value {
+    @apply text-2xl font-bold font-mono text-np-text-primary tabular-nums;
+  }
+
+  .np-metric-label {
+    @apply text-xs text-np-text-muted uppercase tracking-wider;
+  }
+
+  /* Button variants */
+  .np-btn {
+    @apply inline-flex items-center gap-2 px-3 py-1.5 rounded text-xs font-medium transition-all duration-150;
+  }
+
+  .np-btn-primary {
+    @apply np-btn bg-np-accent-blue hover:bg-blue-500 text-white;
+  }
+
+  .np-btn-ghost {
+    @apply np-btn bg-transparent hover:bg-np-bg-tertiary text-np-text-secondary hover:text-np-text-primary border border-np-border hover:border-np-border-active;
+  }
+
+  .np-btn-danger {
+    @apply np-btn bg-np-accent-red/20 hover:bg-np-accent-red/40 text-np-accent-red border border-np-accent-red/30;
+  }
+
+  /* Glow effects */
+  .glow-blue {
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.3), 0 0 30px rgba(59, 130, 246, 0.1);
+  }
+
+  .glow-cyan {
+    box-shadow: 0 0 15px rgba(6, 182, 212, 0.3), 0 0 30px rgba(6, 182, 212, 0.1);
+  }
+
+  .glow-green {
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.3), 0 0 30px rgba(16, 185, 129, 0.1);
+  }
+
+  /* Grid background pattern */
+  .bg-grid {
+    background-image: var(--tw-gradient-from, linear-gradient(rgba(59,130,246,0.05) 1px, transparent 1px)),
+                      linear-gradient(90deg, rgba(59,130,246,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* Telemetry value display */
+  .telemetry-value {
+    @apply font-mono tabular-nums text-np-text-primary;
+  }
+
+  /* Terminal-style text */
+  .terminal-text {
+    @apply font-mono text-xs text-np-accent-green leading-relaxed;
+  }
+}
+
+@layer utilities {
+  .text-glow-blue {
+    text-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+  }
+
+  .text-glow-cyan {
+    text-shadow: 0 0 10px rgba(6, 182, 212, 0.8);
+  }
+
+  .text-glow-green {
+    text-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+  }
+
+  .border-glow {
+    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.5), 0 0 15px rgba(59, 130, 246, 0.15);
+  }
+}

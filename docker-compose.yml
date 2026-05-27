@@ -1,0 +1,176 @@
+version: "3.9"
+
+# NeuroPilot Production Docker Compose
+# Runs the full NeuroPilot service stack
+
+name: neuropilot
+
+services:
+  # ============================================================
+  # TELEMETRY SERVICE (Rust)
+  # ============================================================
+  telemetry:
+    build:
+      context: ./services/telemetry-service
+      dockerfile: ../../infrastructure/docker/Dockerfile.telemetry
+    container_name: np-telemetry
+    restart: unless-stopped
+    ports:
+      - "8080:8080"   # HTTP API
+      - "8081:8081"   # WebSocket
+    environment:
+      - RUST_LOG=info,neuropilot_telemetry=debug
+      - NEUROPILOT_ENV=production
+    networks:
+      - np-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ============================================================
+  # AI RUNTIME SERVICE (Python)
+  # ============================================================
+  ai-runtime:
+    build:
+      context: ./services/ai-runtime-service
+      dockerfile: ../../infrastructure/docker/Dockerfile.python-service
+    container_name: np-ai-runtime
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    environment:
+      - AI_DEVICE=cpu
+      - MODEL_DIR=/app/models
+      - PORT=8090
+    volumes:
+      - ./ai/models:/app/models:ro
+      - ai-cache:/app/cache
+    networks:
+      - np-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8090/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ============================================================
+  # SENSOR FUSION SERVICE (Python)
+  # ============================================================
+  sensor-fusion:
+    build:
+      context: ./services/sensor-fusion-service
+      dockerfile: ../../infrastructure/docker/Dockerfile.python-service
+    container_name: np-sensor-fusion
+    restart: unless-stopped
+    ports:
+      - "8091:8091"
+    environment:
+      - PORT=8091
+    networks:
+      - np-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8091/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ============================================================
+  # AUTONOMY SERVICE (Python)
+  # ============================================================
+  autonomy:
+    build:
+      context: ./services/autonomy-service
+      dockerfile: ../../infrastructure/docker/Dockerfile.python-service
+    container_name: np-autonomy
+    restart: unless-stopped
+    ports:
+      - "8092:8092"
+    environment:
+      - PORT=8092
+    networks:
+      - np-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8092/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ============================================================
+  # DIAGNOSTICS SERVICE (Python)
+  # ============================================================
+  diagnostics:
+    build:
+      context: ./services/diagnostics-service
+      dockerfile: ../../infrastructure/docker/Dockerfile.python-service
+    container_name: np-diagnostics
+    restart: unless-stopped
+    ports:
+      - "8093:8093"
+    environment:
+      - PORT=8093
+    networks:
+      - np-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8093/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ============================================================
+  # PROMETHEUS (Metrics)
+  # ============================================================
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: np-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infrastructure/docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - np-network
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=7d"
+
+  # ============================================================
+  # GRAFANA (Dashboards)
+  # ============================================================
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: np-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=neuropilot
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./infrastructure/docker/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+    networks:
+      - np-network
+    depends_on:
+      - prometheus
+
+# ============================================================
+# VOLUMES
+# ============================================================
+volumes:
+  ai-cache:
+  prometheus-data:
+  grafana-data:
+
+# ============================================================
+# NETWORKS
+# ============================================================
+networks:
+  np-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

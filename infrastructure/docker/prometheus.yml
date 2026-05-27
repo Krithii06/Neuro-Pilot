@@ -1,0 +1,31 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+  external_labels:
+    system: neuropilot
+
+scrape_configs:
+  - job_name: "telemetry-service"
+    static_configs:
+      - targets: ["telemetry:8080"]
+    metrics_path: /metrics
+
+  - job_name: "ai-runtime"
+    static_configs:
+      - targets: ["ai-runtime:8090"]
+    metrics_path: /metrics
+
+  - job_name: "sensor-fusion"
+    static_configs:
+      - targets: ["sensor-fusion:8091"]
+    metrics_path: /metrics
+
+  - job_name: "autonomy"
+    static_configs:
+      - targets: ["autonomy:8092"]
+    metrics_path: /metrics
+
+  - job_name: "diagnostics"
+    static_configs:
+      - targets: ["diagnostics:8093"]
+    metrics_path: /metrics

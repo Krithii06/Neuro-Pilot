@@ -1,0 +1,37 @@
+[package]
+name = "neuropilot-desktop"
+version = "0.1.0"
+description = "NeuroPilot Desktop Mission Control"
+authors = ["NeuroPilot Team"]
+license = "MIT"
+repository = ""
+edition = "2021"
+rust-version = "1.77"
+
+[build-dependencies]
+tauri-build = { version = "1.5", features = [] }
+
+[dependencies]
+tauri = { version = "1.7", features = [
+  "shell-open",
+  "window-all",
+  "system-tray",
+  "dialog-all",
+  "fs-all",
+  "notification-all"
+]}
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.21", features = ["native-tls"] }
+futures-util = "0.3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+reqwest = { version = "0.11", features = ["json"] }
+chrono = { version = "0.4", features = ["serde"] }
+hostname = "0.3"
+open = "5"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

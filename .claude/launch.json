@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "neuropilot-desktop",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "apps/desktop", "--", "--host"],
+      "port": 1420,
+      "autoPort": true
+    }
+  ]
+}
